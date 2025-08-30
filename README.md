@@ -16,7 +16,7 @@ A clean, responsive weather application built with **HTML**, **Tailwind CSS** an
 - **HTML** + **Tailwind CSS** (CDN) + **JS**
 - **OpenWeatherMap**: Geocoding, Current Weather, and 5‑Day/3‑Hour Forecast APIs
 
-## 🔌 API Endpoints Used
+## API Endpoints Used
 - Geocoding: `https://api.openweathermap.org/geo/1.0/direct?q={CITY}&limit=1&appid={KEY}`
 - Current: `https://api.openweathermap.org/data/2.5/weather?lat={LAT}&lon={LON}&appid={KEY}&units=metric`
 - Forecast (5‑day): `https://api.openweathermap.org/data/2.5/forecast?lat={LAT}&lon={LON}&appid={KEY}&units=metric`
