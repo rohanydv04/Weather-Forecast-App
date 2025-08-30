@@ -1,0 +1,24 @@
+/* Custom styles */
+:root {
+  --ring: 0 0 0 3px rgba(175, 231, 22, 0.454);
+}
+
+.stat { @apply rounded-xl bg-slate-50/80 dark:bg-slate-800/60 p-4 ring-1 ring-slate-200/70 dark:ring-slate-800/70; }
+.stat-label { @apply text-xs uppercase tracking-wide opacity-70; }
+.stat-value { @apply text-lg font-semibold mt-1; }
+
+.bg-rainy { background-image: linear-gradient(180deg, rgba(59,130,246,0.25), rgba(2,6,23,0.5)); }
+.bg-cloudy { background-image: linear-gradient(180deg, rgba(148,163,184,0.25), rgba(2,6,23,0.35)); }
+.bg-clear { background-image: linear-gradient(180deg, rgba(253,224,71,0.25), rgba(2,6,23,0.15)); }
+
+#toast.show {
+  display: block;
+  animation: slideDown 200ms ease-out, fadeOut 1s ease-in 4s forwards;
+}
+@keyframes slideDown {
+  from { transform: translate(-50%, -8px); opacity: 0; }
+  to   { transform: translate(-50%, 0); opacity: 1; }
+}
+@keyframes fadeOut {
+  to { opacity: 0; visibility: hidden; }
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WeatherNow — Forecast App</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="color-scheme" content="light dark" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="min-h-screen bg-gradient-to-b from-sky-100 via-blue-50 to-white dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 font-[Inter] transition-colors">
+  <header class="sticky top-0 z-30 backdrop-blur bg-white/60 dark:bg-slate-900/60 border-b border-slate-200/60 dark:border-slate-800/60">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center gap-3">
+      <svg xmlns="http://www.w3.org/2000/svg" class="size-7 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" />
+        <circle cx="12" cy="12" r="5" />
+      </svg>
+      <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">WeatherForecast</h1>
+    </div>
+  </header>
+
+  <!-- Toast / Error Banner -->
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 bg-rose-600 text-white px-4 py-3 rounded-xl shadow-lg max-w-[90vw] sm:max-w-md text-sm"></div>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-6 grid gap-6">
+    
+    <!-- Search + Actions Card -->
+    <section class="grid gap-4">
+      <div class="rounded-2xl shadow-lg bg-white/70 dark:bg-slate-900/60 ring-1 ring-slate-200/60 dark:ring-slate-800/60 p-4 sm:p-6 grid gap-4">
+        <form id="searchForm" class="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-center">
+          <label class="sr-only" for="cityInput">Search city</label>
+          <input id="cityInput" name="city" placeholder="Search city (e.g., Mumbai)" class="w-full rounded-xl border border-slate-300/70 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/60 px-4 py-3 outline-none focus:ring-4 focus:ring-sky-200 dark:focus:ring-sky-800" />
+          <button type="submit" class="rounded-xl px-4 py-3 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-medium shadow-sm transition">Search</button>
+          <button id="currentBtn" type="button" class="rounded-xl px-4 py-3 bg-slate-900/90 hover:bg-slate-900 text-white font-medium shadow-sm transition flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2v3m0 14v3m9-9h-3M6 12H3m15.364 6.364-2.121-2.121M7.757 7.757 5.636 5.636m12.728 0-2.121 2.121M7.757 16.243l-2.121 2.121" />
+              <circle cx="12" cy="12" r="4.5" />
+            </svg>
+            Use Current Location
+          </button>
+        </form>
+
+        <!-- Recent cities dropdown -->
+        <div class="relative">
+          <button id="recentToggle" class="hidden rounded-xl border border-slate-300/70 dark:border-slate-700/70 px-4 py-2 text-sm bg-white/70 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 flex items-center gap-2">
+            Recent cities
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          <div id="recentMenu" class="absolute mt-2 w-full sm:w-80 rounded-xl overflow-hidden ring-1 ring-slate-200 dark:ring-slate-800 bg-white/90 dark:bg-slate-900/90 shadow-xl hidden"></div>
+        </div>
+
+        <!-- Unit toggle -->
+        <div class="flex items-center gap-3 text-sm">
+          <span class="opacity-70">Today's temperature unit:</span>
+          <label class="inline-flex items-center cursor-pointer select-none">
+            <input id="unitToggle" type="checkbox" class="sr-only peer">
+            <span class="w-11 h-6 bg-slate-300 rounded-full peer-checked:bg-sky-600 transition relative after:content-[''] after:absolute after:h-5 after:w-5 after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:transition peer-checked:after:translate-x-5"></span>
+            <span class="ml-3 font-medium"><span id="unitLabel">°C</span> / °F</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Current Weather -->
+    <section id="currentCard" class="rounded-2xl shadow-lg ring-1 ring-slate-200/60 dark:ring-slate-800/60 overflow-hidden bg-white/70 dark:bg-slate-900/60">
+      <div id="currentBg" class="p-5 sm:p-6 lg:p-8 transition-all">
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <h2 id="locationName" class="text-xl sm:text-2xl font-semibold">—</h2>
+            <p id="observedAt" class="text-sm opacity-70">—</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <img id="currentIcon" alt="" class="size-12 sm:size-16" />
+            <div>
+              <div class="text-3xl sm:text-5xl font-semibold leading-none"><span id="currentTemp">—</span><span class="align-top text-lg">°</span><span id="currentUnit">C</span></div>
+              <p id="currentCond" class="text-sm opacity-80">—</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 sm:mt-6">
+          <div class="stat">
+            <div class="stat-label">Humidity</div>
+            <div class="stat-value"><span id="humidity">—</span>%</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Wind</div>
+            <div class="stat-value"><span id="wind">—</span> km/h</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Feels like</div>
+            <div class="stat-value"><span id="feelsLike">—</span>°C</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Visibility</div>
+            <div class="stat-value"><span id="visibility">—</span> km</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Extended Forecast -->
+    <section class="grid gap-3">
+      <h3 class="text-lg sm:text-xl font-semibold">5‑Day Forecast</h3>
+      <div id="forecastGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+
+  <script src="./script.js" defer></script>
+</body>
+</html>
